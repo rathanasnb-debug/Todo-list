@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScholarFlow — School Todo List Management System</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-badge">SF</span>
+        <span>ScholarFlow</span>
+      </a>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="login.html" class="btn btn-secondary">Login</a>
+        <a href="register.html" class="btn btn-primary">Register</a>
+        <a href="dashboard.html" class="btn btn-secondary">Dashboard</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="hero">
+    <section class="anim-enter">
+      <span class="badge badge-progress" style="margin-bottom:12px;">Student Productivity &amp; Deadline Tracker</span>
+      <h1>Organize schoolwork, track deadlines, and stay on top of every class.</h1>
+      <p>
+        Manage homework, assignments, projects, exams, presentations, and personal study sessions in one
+        responsive workspace backed by Node.js, Express, and MongoDB.
+      </p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="register.html" class="btn btn-primary">Get Started Free</a>
+        <a href="dashboard.html" class="btn btn-secondary">Open Student Dashboard</a>
+      </div>
+    </section>
+
+    <aside class="card card-hover anim-float" style="padding:24px;">
+      <h2 style="margin-top:0;font-size:1.15rem;">Key Student Features</h2>
+      <ul style="padding-left:18px;color:var(--text-secondary);display:grid;gap:10px;margin:0;">
+        <li><strong>JWT Student Accounts:</strong> Secure registration, login, and private task ownership.</li>
+        <li><strong>Full Task CRUD:</strong> Create, edit, filter, sort, and update task completion status.</li>
+        <li><strong>Visual Analytics:</strong> Monitor completion rate, overdue items, and upcoming deadlines.</li>
+        <li><strong>Cloud Ready:</strong> Built for MongoDB Atlas, AWS EC2, PM2, Nginx, and S3/CloudFront.</li>
+      </ul>
+    </aside>
+  </main>
+</body>
+</html>

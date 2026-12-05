@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard — ScholarFlow</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <a href="index.html" class="brand">
+          <span class="brand-badge">SF</span>
+          <span>ScholarFlow</span>
+        </a>
+        <p style="margin:10px 0 0;font-size:0.86rem;color:var(--text-secondary);">
+          Student: <strong id="studentNameDisplay">Guest Student</strong>
+        </p>
+        <ul class="nav-list">
+          <li><button type="button" class="nav-btn active">Overview &amp; Tasks</button></li>
+          <li><a href="login.html" class="nav-btn" style="display:block;text-decoration:none;">Switch Account</a></li>
+        </ul>
+      </div>
+
+      <div style="display:grid;gap:8px;margin-top:20px;">
+        <label for="dashApiBaseInput" style="font-size:0.78rem;font-weight:700;color:var(--text-muted);">API BASE URL</label>
+        <input id="dashApiBaseInput" type="text" class="form-control" style="font-size:0.84rem;padding:8px;" />
+        <button id="saveApiBtn" type="button" class="btn btn-secondary">Save API URL</button>
+        <button id="logoutBtn" type="button" class="btn btn-danger">Logout</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px;">
+        <div>
+          <h1 style="margin:0;font-size:1.6rem;">Academic Dashboard</h1>
+          <p style="margin:4px 0 0;color:var(--text-secondary);font-size:0.92rem;">
+            Track completion rate, overdue tasks, and upcoming deadlines.
+          </p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button id="toggleViewBtn" type="button" class="btn btn-secondary">Switch Card / Table</button>
+          <button id="openNewTaskBtn" type="button" class="btn btn-primary">+ New Task</button>
+        </div>
+      </div>
+
+      <section class="stats-grid">
+        <div class="card card-hover stat-card">
+          <div class="stat-label">Total Tasks</div>
+          <div id="statTotal" class="stat-value">0</div>
+        </div>
+        <div class="card card-hover stat-card">
+          <div class="stat-label">Completed</div>
+          <div id="statCompleted" class="stat-value" style="color:var(--success);">0</div>
+        </div>
+        <div class="card card-hover stat-card">
+          <div class="stat-label">Pending</div>
+          <div id="statPending" class="stat-value" style="color:var(--primary);">0</div>
+        </div>
+        <div class="card card-hover stat-card">
+          <div class="stat-label">Overdue</div>
+          <div id="statOverdue" class="stat-value" style="color:var(--danger);">0</div>
+        </div>
+        <div class="card card-hover stat-card">
+          <div class="stat-label">Completion</div>
+          <div id="statCompletion" class="stat-value">0%</div>
+        </div>
+      </section>
+
+      <section class="charts-grid">
+        <div class="card chart-card">
+          <h3 style="margin:0 0 12px;font-size:1rem;">Tasks by Status</h3>
+          <div style="height:220px;"><canvas id="statusChart"></canvas></div>
+        </div>
+        <div class="card chart-card">
+          <h3 style="margin:0 0 12px;font-size:1rem;">Tasks by Category</h3>
+          <div style="height:220px;"><canvas id="categoryChart"></canvas></div>
+        </div>
+        <div class="card chart-card">
+          <h3 style="margin:0 0 12px;font-size:1rem;">Upcoming Deadlines</h3>
+          <ul id="upcomingList" style="padding-left:18px;margin:0;display:grid;gap:8px;font-size:0.9rem;color:var(--text-secondary);"></ul>
+        </div>
+      </section>
+
+      <section class="card filters-bar">
+        <input id="filterSearch" type="text" class="form-control" placeholder="Search by title..." />
+        <input id="filterSubject" type="text" class="form-control" placeholder="Filter subject (e.g. Math)" />
+        <select id="filterCategory" class="form-control">
+          <option value="All">All Categories</option>
+          <option value="Homework">Homework</option>
+          <option value="Assignment">Assignment</option>
+          <option value="Project">Project</option>
+          <option value="Examination">Examination</option>
+          <option value="Presentation">Presentation</option>
+          <option value="Personal Study">Personal Study</option>
+        </select>
+        <select id="filterPriority" class="form-control">
+          <option value="All">All Priorities</option>
+          <option value="Low">Low</option>
+          <option value="Medium">Medium</option>
+          <option value="High">High</option>
+        </select>
+        <select id="filterStatus" class="form-control">
+          <option value="All">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Completed">Completed</option>
+        </select>
+        <select id="sortBy" class="form-control">
+          <option value="dueDate_asc">Due Date (Earliest)</option>
+          <option value="dueDate_desc">Due Date (Latest)</option>
+          <option value="createdAt_desc">Newest Created</option>
+        </select>
+      </section>
+
+      <section id="tasksContainer"></section>
+    </main>
+  </div>
+
+  <!-- Create / Edit Task Modal -->
+  <div id="taskModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="card modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2 id="modalTitle" style="margin:0;font-size:1.25rem;">New School Task</h2>
+        <button id="closeModalBtn" type="button" class="btn btn-secondary">Close</button>
+      </div>
+
+      <form id="taskForm">
+        <input type="hidden" id="taskIdInput" />
+        <div class="form-group">
+          <label for="taskTitle">Task Title</label>
+          <input id="taskTitle" type="text" class="form-control" required placeholder="e.g., Calculus Problem Set 4" />
+        </div>
+        <div class="form-group">
+          <label for="taskSubject">Subject</label>
+          <input id="taskSubject" type="text" class="form-control" required placeholder="e.g., Mathematics" />
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;">
+          <div class="form-group">
+            <label for="taskCategory">Category</label>
+            <select id="taskCategory" class="form-control">
+              <option value="Homework">Homework</option>
+              <option value="Assignment">Assignment</option>
+              <option value="Project">Project</option>
+              <option value="Examination">Examination</option>
+              <option value="Presentation">Presentation</option>
+              <option value="Personal Study">Personal Study</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="taskPriority">Priority</label>
+            <select id="taskPriority" class="form-control">
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="taskStatus">Status</label>
+            <select id="taskStatus" class="form-control">
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="taskDueDate">Due Date</label>
+          <input id="taskDueDate" type="date" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label for="taskDescription">Description</label>
+          <textarea id="taskDescription" rows="3" class="form-control" placeholder="Notes, rubric details, chapters..."></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;">
+          <button type="submit" class="btn btn-primary">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
