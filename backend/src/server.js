@@ -30,7 +30,7 @@ app.use(
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-app.get('/api/health', (req, res) => {
+app.get(['/', '/api', '/api/health'], (req, res) => {
   res.status(200).json({
     success: true,
     service: 'School Todo List Management System API',
